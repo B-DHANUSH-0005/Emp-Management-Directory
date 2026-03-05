@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management - Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: #f8fafc;
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        .input-field {
+            transition: all 0.2s;
+            border: 1.5px solid #e2e8f0;
+        }
+
+        .input-field:focus {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+        }
+
+        /* Professional Cursors */
+        a,
+        button,
+        input[type="button"],
+        input[type="submit"],
+        select {
+            cursor: pointer !important;
+        }
+
+        /* Glassmorphism Notification System */
+        #notification-portal {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .glass-toast {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            border-radius: 1rem;
+            padding: 1rem 2rem;
+            color: #1f2937;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideDownFade 0.5s ease-out forwards;
+        }
+
+        @keyframes slideDownFade {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="py-12 px-4">
+
+    <div id="notification-portal"></div>
+    <div class="max-w-xl mx-auto">
+        <!-- Back Navigation -->
+        <a href="/directory"
+            class="inline-flex items-center text-sm font-bold text-gray-500 hover:text-red-600 transition-colors mb-8 group">
+            <svg class="w-4 h-4 mr-2 transform group-hover:-translate-x-1 transition-transform" fill="none"
+                stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            BACK TO DIRECTORY
+        </a>
+
+        <div class="form-card overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gray-900 p-10 text-center relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-red-600 rounded-full -mr-16 -mt-16 opacity-10"></div>
+                <h1 class="text-3xl font-black text-white uppercase tracking-tight" id="formTitle">Add New Profile</h1>
+                <p class="text-gray-400 mt-2 text-sm font-medium uppercase tracking-widest" id="formSubtitle">Secure
+                    record creation system</p>
+            </div>
+
+            <!-- Form Body -->
+            <form id="employeeForm" class="p-10 space-y-8">
+                <!-- Status/ID Display for Edit Mode -->
+                <div id="statusBanner"
+                    class="hidden bg-gray-50 rounded-2xl p-4 flex justify-between items-center border border-gray-100">
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">ACTIVE SESSION</span>
+                    <span class="text-xs font-bold text-gray-800" id="displayId">ID: ---</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-2">
+                        <label
+                            class="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Employee
+                            ID</label>
+                        <input type="number" id="employeeIdInput" required
+                            class="input-field w-full px-5 py-4 rounded-2xl text-gray-900 font-bold outline-none"
+                            placeholder="e.g. 101">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Full
+                            Name</label>
+                        <input type="text" id="fullName" required
+                            class="input-field w-full px-5 py-4 rounded-2xl text-gray-900 font-bold outline-none"
+                            placeholder="Alex Johnson">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Job Summary
+                        / Position</label>
+                    <input type="text" id="jobSummary" required
+                        class="input-field w-full px-5 py-4 rounded-2xl text-gray-900 font-bold outline-none"
+                        placeholder="Senior Systems Analyst">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Annual
+                            Salary</label>
+                        <div class="flex gap-2">
+                            <select id="currency" required
+                                class="input-field w-24 px-3 py-4 rounded-2xl text-gray-900 font-bold outline-none bg-white">
+                                <option value="USD" selected>USD ($)</option>
+                                <option value="INR">INR (₹)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="AED">AED</option>
+                            </select>
+                            <input type="number" id="salary" required
+                                class="input-field flex-1 px-5 py-4 rounded-2xl text-gray-900 font-bold outline-none text-green-600"
+                                placeholder="75000">
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Phone
+                            Number (10 Digits)</label>
+                        <div class="flex gap-2">
+                            <select id="phoneCode" required
+                                class="input-field w-28 px-2 py-4 rounded-2xl text-gray-900 font-bold outline-none bg-white">
+                                <option value="+91" selected>IN +91</option>
+                                <option value="+1">US +1</option>
+                                <option value="+44">UK +44</option>
+                                <option value="+971">DU +971</option>
+                            </select>
+                            <input type="text" id="phone" required maxlength="10" pattern="\d{10}"
+                                class="input-field flex-1 px-5 py-4 rounded-2xl text-gray-900 font-bold outline-none"
+                                placeholder="9876543210">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Blood
+                        Group</label>
+                    <select id="bloodGroup" required
+                        class="input-field w-full px-5 py-4 rounded-2xl text-gray-900 font-bold outline-none appearance-none bg-white">
+                        <option value="">Select Type</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 pt-6">
+                    <button type="submit" id="saveBtn"
+                        class="flex-1 bg-red-600 hover:bg-red-700 text-white font-black py-4 px-8 rounded-2xl transition-all shadow-lg hover:shadow-red-200 uppercase tracking-widest text-sm">
+                        Confirm & Save
+                    </button>
+                    <button type="button" id="deleteBtn"
+                        class="hidden bg-white border-2 border-red-50 text-red-600 hover:bg-red-50 font-black py-4 px-8 rounded-2xl transition-all uppercase tracking-widest text-sm">
+                        Delete Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <p class="text-center text-gray-400 text-[10px] font-bold mt-8 uppercase tracking-[0.3em]">SECURE ACCESS •
+            ENC-MODE 256</p>
+    </div>
+
+    <script>
+        const API_URL = "/api/employees";
+        const urlParams = new URLSearchParams(window.location.search);
+        const editId = urlParams.get('id');
+
+        function showNotification(msg, type = 'success') {
+            const portal = document.getElementById('notification-portal');
+            const toast = document.createElement('div');
+            toast.className = 'glass-toast';
+            toast.innerHTML = `
+                <div class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}"></div>
+                <span>${msg}</span>
+            `;
+            portal.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // Initialize Page Mode
+        if (editId) {
+            document.getElementById('formTitle').innerText = "Update Details";
+            document.getElementById('formSubtitle').innerText = "Modifying existing record";
+            document.getElementById('saveBtn').innerText = "Save Changes";
+            document.getElementById('deleteBtn').classList.remove('hidden');
+            document.getElementById('statusBanner').classList.remove('hidden');
+            document.getElementById('displayId').innerText = `ID: ${String(editId).padStart(4, '0')}`;
+            document.getElementById('employeeIdInput').value = editId;
+            document.getElementById('employeeIdInput').readOnly = true;
+            document.getElementById('employeeIdInput').classList.add('bg-gray-50', 'text-gray-400');
+
+            loadEmployee(editId);
+        }
+
+        async function loadEmployee(id) {
+            try {
+                const res = await fetch(`${API_URL}/${id}`);
+                if (!res.ok) throw new Error("Load failed");
+                const emp = await res.json();
+
+                // Map consistent fields
+                document.getElementById('fullName').value = emp.full_name || '';
+                document.getElementById('jobSummary').value = emp.job_summary || '';
+                document.getElementById('salary').value = emp.salary || '';
+                document.getElementById('currency').value = emp.currency || 'USD';
+
+                // Extract code and number
+                const rawPhone = emp.phone || '';
+                const codes = ['+91', '+1', '+44', '+971'];
+                const foundCode = codes.find(c => rawPhone.startsWith(c));
+                if (foundCode) {
+                    document.getElementById('phoneCode').value = foundCode;
+                    document.getElementById('phone').value = rawPhone.replace(foundCode, '');
+                } else {
+                    document.getElementById('phone').value = rawPhone;
+                }
+
+                document.getElementById('bloodGroup').value = emp.blood_group || '';
+            } catch (err) {
+                console.error(err);
+                alert('CRITICAL: Data retrieval failed');
+            }
+        }
+
+        document.getElementById('employeeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const phoneVal = document.getElementById('phone').value;
+            if (phoneVal.length !== 10) {
+                showNotification("Phone must be exactly 10 digits", "error");
+                return;
+            }
+
+            const data = {
+                employee_id: parseInt(document.getElementById('employeeIdInput').value),
+                full_name: document.getElementById('fullName').value,
+                job_summary: document.getElementById('jobSummary').value,
+                salary: parseFloat(document.getElementById('salary').value),
+                currency: document.getElementById('currency').value,
+                phone: document.getElementById('phoneCode').value + phoneVal,
+                blood_group: document.getElementById('bloodGroup').value
+            };
+
+            try {
+                const method = editId ? 'PUT' : 'POST';
+                const url = editId ? `${API_URL}/${editId}` : API_URL;
+
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    showNotification(editId ? 'Record Synced with Cloud' : 'Profile Created Successfully');
+                    setTimeout(() => window.location.href = '/directory', 1500);
+                } else {
+                    showNotification('Server rejected submission', 'error');
+                }
+            } catch (err) {
+                showNotification('Network Critical Failure', 'error');
+            }
+        });
+
+        document.getElementById('deleteBtn').addEventListener('click', async () => {
+            if (!confirm(`CAUTION: Are you sure you want to delete profile ${editId}? This cannot be undone.`)) return;
+
+            try {
+                const res = await fetch(`${API_URL}/${editId}`, { method: 'DELETE' });
+                if (res.ok) {
+                    showNotification('Record Erased Permanently');
+                    setTimeout(() => window.location.href = '/', 1500);
+                } else {
+                    showNotification('Delete Operation Failed', 'error');
+                }
+            } catch (err) {
+                showNotification('Server Unreachable', 'error');
+            }
+        });
+    </script>
+</body>
+
+</html>

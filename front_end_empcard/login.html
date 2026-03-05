@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Control - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .shake {
+            animation: shake 0.2s ease-in-out 0s 2;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 bg-opacity-95 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-10 rounded-3xl shadow-2xl text-center max-w-sm w-full mx-4">
+        <div class="mb-8">
+            <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <h2 class="text-2xl font-black text-gray-800 uppercase tracking-tight">Access Control</h2>
+            <p class="text-gray-500 text-sm">Identify your role to proceed</p>
+        </div>
+        <div class="space-y-3">
+            <button onclick="accessAdmin()"
+                class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-105 active:scale-95 shadow-lg uppercase tracking-wider">
+                Login
+            </button>
+            <!-- <button onclick="accessUser()"
+                class="w-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold py-4 rounded-xl transition-all uppercase tracking-wider">
+                Login as User
+            </button> -->
+        </div>
+        <p id="login-msg" class="mt-6 text-xs font-bold text-red-500 h-4 uppercase tracking-widest"></p>
+    </div>
+
+    <script>
+        function accessAdmin() {
+            window.location.href = "credentials.html";
+        }
+        function accessUser() {
+            const msg = document.getElementById('login-msg');
+            msg.innerText = "ADMINS ONLY AREA";
+            msg.classList.add('shake');
+            setTimeout(() => msg.classList.remove('shake'), 400);
+        } 
+    </script>
+</body>
+
+</html>

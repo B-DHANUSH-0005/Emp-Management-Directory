@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Check for token immediately
+        const authToken = localStorage.getItem('access_token') || localStorage.getItem('token');
+        if (!authToken) {
+            // Block rendering of the page contents via inline CSS
+            document.write('<style>#main-content { display: none !important; } body { background-color: #111827; margin: 0; }</style>');
+            document.addEventListener('DOMContentLoaded', () => {
+                document.body.innerHTML = `
+                <div class="fixed inset-0 bg-gray-900 flex flex-col items-center justify-center p-4 z-[9999]" id="error-screen">
+                    <div class="bg-red-100 text-red-600 rounded-full p-6 mb-8 shake-animation">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <h1 class="text-4xl font-black text-white uppercase tracking-widest mb-4">Access Denied</h1>
+                    <p class="text-gray-400 font-medium text-lg mb-10 text-center max-w-md">Direct endpoint access is strictly forbidden. You will be redirected to the login page momentarily.</p>
+                    <a href="/" class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-10 rounded-xl transition-all uppercase tracking-wider text-sm shadow-xl hover:shadow-2xl">Go to Login</a>
+                </div>
+                `;
+
+                // Inject the CSS manually since we're replacing the whole body
+                const style = document.createElement('style');
+                style.innerHTML = `
+                @keyframes shakeX {
+                    0%, 100% { transform: translateX(0); }
+                    25% { transform: translateX(-10px); }
+                    50% { transform: translateX(10px); }
+                    75% { transform: translateX(-10px); }
+                }
+                .shake-animation {
+                    animation: shakeX 0.4s cubic-bezier(.36,.07,.19,.97) both;
+                    animation-delay: 0.2s;
+                }`;
+                document.head.appendChild(style);
+
+                setTimeout(() => {
+                    window.location.href = "/";
+                }, 3500);
+            });
+        }
+    </script>
+    <style>
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.5s;
+        }
+
+        .floating-search-box {
+            width: 320px;
+            padding: 16px 24px;
+            background: white;
+            border-radius: 99px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .scanning-bar {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.1), transparent);
+            animation: scan 1.5s infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        .zoom-active {
+            transform: scale(8);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #main-content {
+            opacity: 0;
+            transition: opacity 1s ease-out;
+        }
+
+        #main-content.revealed {
+            opacity: 1;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .shake {
+            animation: shake 0.2s ease-in-out 0s 2;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+
+
+    <!-- 1. MAIN CONTENT -->
+    <div id="main-content" class="p-6 revealed">
+        <div class="max-w-7xl mx-auto">
+            <header class="mb-10 text-center">
+                <h1 class="text-4xl font-extrabold text-gray-900 mb-2 tracking-tight"> Employee Directory
+                </h1>
+                <p class="text-gray-500 font-medium">To be good, and to do good, is all we have to do</p>
+                <div class="mt-6 max-w-2xl mx-auto flex gap-4">
+                    <input type="text" id="searchInput" placeholder="Search by name, job title, or employee ID..."
+                        class="flex-1 px-6 py-3 rounded-full border border-gray-200 shadow-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all">
+                    <a href="/empcard"
+                        class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-full font-bold shadow-md transition-all flex items-center">
+                        + Add Employee
+                    </a>
+                </div>
+            </header>
+
+            <div id="contactModal" class="fixed inset-0 z-[300] hidden">
+                <div class="absolute inset-0 bg-black bg-opacity-50" onclick="closeContactModal()"></div>
+                <div
+                    class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-8 shadow-2xl w-full max-w-md">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="h-8 w-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-black text-gray-800 uppercase mb-2" id="modalName"></h2>
+                        <p class="text-gray-500 mb-6" id="modalJob"></p>
+                        <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                            <p class="text-xs text-gray-500 mb-1">PHONE NUMBER</p>
+                            <p class="text-lg font-bold text-green-600" id="modalPhone"></p>
+                        </div>
+                        <button onclick="closeContactModal()"
+                            class="w-full bg-gray-900 text-white font-bold py-3 rounded-xl hover:bg-gray-700">Close</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="employeeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <p class="col-span-full text-center text-gray-400 py-10 animate-pulse">Syncing with database...</p>
+            </div>
+
+            <div id="pagination-controls" class="mt-12 flex justify-center items-center gap-4 hidden">
+                <button id="prev-btn" onclick="changePage(-1)"
+                    class="px-6 py-2 bg-white border border-gray-200 rounded-full font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all">Previous</button>
+                <span id="page-info" class="font-mono text-sm font-bold text-gray-500 uppercase tracking-widest">Page
+                    1</span>
+                <button id="next-btn" onclick="changePage(1)"
+                    class="px-6 py-2 bg-white border border-gray-200 rounded-full font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "/api/employees";
+        let totalEmployees = 0;
+        let currentPage = 0;
+        const PAGE_SIZE = 6;
+
+        function viewContact(emp) {
+            document.getElementById('modalName').innerText = emp.full_name;
+            document.getElementById('modalJob').innerText = emp.job_summary;
+            document.getElementById('modalPhone').innerText = emp.phone || "N/A";
+            document.getElementById('contactModal').classList.remove('hidden');
+        }
+        function closeContactModal() { document.getElementById('contactModal').classList.add('hidden'); }
+
+        window.onload = loadEmployees;
+
+        async function loadEmployees() {
+            const skip = currentPage * PAGE_SIZE;
+            const search = document.getElementById('searchInput').value.trim();
+            let url = `${API_URL}?skip=${skip}&limit=${PAGE_SIZE}`;
+            if (search) url += `&name=${encodeURIComponent(search)}`;
+
+            try {
+                const token = localStorage.getItem('access_token') || localStorage.getItem('token');
+                const res = await fetch(url, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) throw new Error(res.status === 401 ? "Unauthorized (Session Expired)" : `Error: ${res.statusText}`);
+                const result = await res.json();
+                totalEmployees = result.total;
+                renderCards(result.data);
+                updatePagination();
+            } catch (err) {
+                document.getElementById('employeeGrid').innerHTML = `<div class='col-span-full text-center text-red-500 font-bold'>OFFLINE: ${err.message}</div>`;
+            }
+        }
+
+        function updatePagination() {
+            const controls = document.getElementById('pagination-controls');
+            if (totalEmployees <= PAGE_SIZE && currentPage === 0) { controls.classList.add('hidden'); return; }
+            controls.classList.remove('hidden');
+            document.getElementById('page-info').innerText = `Page ${currentPage + 1} of ${Math.ceil(totalEmployees / PAGE_SIZE) || 1}`;
+            document.getElementById('prev-btn').disabled = currentPage === 0;
+            document.getElementById('next-btn').disabled = (currentPage + 1) * PAGE_SIZE >= totalEmployees;
+        }
+
+        function changePage(delta) { currentPage += delta; loadEmployees(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        async function deleteEmployee(id, name) {
+            if (!confirm(`Delete ${name}?`)) return;
+            try {
+                const token = localStorage.getItem('access_token') || localStorage.getItem('token');
+                const res = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (res.ok) { loadEmployees(); } else { alert("Delete failed or unauthorized"); }
+            } catch (err) { alert("Server error"); }
+        }
+
+        function renderCards(data) {
+            const grid = document.getElementById('employeeGrid');
+            grid.innerHTML = data.length ? "" : "<div class='col-span-full text-center py-10 text-gray-400'>No employees found.</div>";
+            data.forEach(emp => {
+                const avatar = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(emp.full_name)}`;
+                grid.innerHTML += `
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-2xl transition-all flex flex-col h-full relative group">
+                    <div class="h-2 bg-red-600 w-full absolute top-0 left-0"></div>
+                    <div class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <a href="/empcard?id=${emp.employee_id}" class="w-8 h-8 rounded-full bg-white shadow-md flex items-center justify-center border hover:bg-yellow-400 border-gray-100 transition-colors">
+                            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        </a>
+                    </div>
+                    <div class="p-6 pt-8 flex items-center gap-4">
+                        <img src="${avatar}" class="w-16 h-16 rounded-full bg-red-50">
+                        <div>
+                            <h2 class="text-lg font-black text-gray-900 uppercase">${emp.full_name}</h2>
+                            <p class="text-[10px] font-bold text-red-600 tracking-widest uppercase">${emp.job_summary}</p>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6 flex-1 flex flex-col">
+                        <div class="bg-gray-50 rounded-xl p-4 space-y-2 text-xs mb-4">
+                             <div class="flex justify-between uppercase tracking-tighter"><span>ID</span><span class="font-bold">${String(emp.employee_id).padStart(4, '0')}</span></div>
+                            <div class="flex justify-between uppercase tracking-tighter"><span>Salary</span><span class="font-bold text-green-600">${Number(emp.salary).toLocaleString()}/-</span></div>
+                            <div class="flex justify-between uppercase tracking-tighter"><span>Blood</span><span class="font-bold text-red-500">${emp.blood_group || 'N/A'}</span></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-auto">
+                            <button onclick='viewContact(${JSON.stringify(emp).replace(/'/g, "&apos;")})' class="bg-gray-900 text-white font-bold py-2 rounded-lg text-xs uppercase tracking-widest hover:bg-gray-800 transition-colors">Contact</button>
+                            <button onclick='deleteEmployee(${emp.employee_id}, "${emp.full_name.replace(/"/g, "&quot;")}")' class="bg-red-50 text-red-600 font-bold py-2 rounded-lg text-xs uppercase tracking-widest hover:bg-red-100 transition-colors">Delete</button>
+                        </div>
+                    </div>
+                </div>`;
+            });
+        }
+        document.getElementById('searchInput').addEventListener('input', () => { currentPage = 0; loadEmployees(); });
+    </script>
+</body>
+
+</html>
